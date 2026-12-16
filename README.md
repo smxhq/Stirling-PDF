@@ -1,3 +1,13 @@
+## Stirling Offline 3.6.1
+
+[Download the Windows x64 installer or Debian amd64 package](https://github.com/smxhq/Stirling-PDF/tree/offline-downloads) · [Build and install](OFFLINE_BUILD.md) · [Audit](OFFLINE_AUDIT.md) · [Changes](OFFLINE_CHANGES.md) · [Verification](OFFLINE_VERIFICATION.md)
+
+This branch contains an experimental local edition for use on a disconnected computer. On Windows, extract the installer ZIP and run `Install.cmd`. Read the [Windows requirements and tool limitations](frontend/offline/windows/README.txt) first. Native Windows installation and zero external network attempts remain unverified.
+
+The upstream instructions below describe the standard network-capable products. Use the offline packages or the build instructions above for this edition.
+
+---
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/docs/stirling.png" width="80" alt="Stirling PDF logo">
 </p>
