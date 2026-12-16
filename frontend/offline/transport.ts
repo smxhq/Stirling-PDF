@@ -16,14 +16,14 @@ export function localPath(raw: string) {
   return url.pathname + url.search;
 }
 
-type Result = {
+export type Result = {
   data?: unknown;
   bytes?: string;
   mime?: string;
   name?: string;
   error?: string;
 };
-type Payload = { path: string; fields: [string, string][]; files: string[] };
+export type Payload = { path: string; fields: [string, string][]; files: string[] };
 declare global {
   interface Window {
     localPdf?: (payload: Payload) => Promise<Result>;

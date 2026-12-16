@@ -5,11 +5,12 @@ import { constants } from "node:fs";
 import { basename, join, resolve, sep } from "node:path";
 import { homedir, tmpdir } from "node:os";
 
-const root = resolve("../dist-offline");
-const origin = "https://127.0.0.1";
 const test =
   process.argv[2] === "--smoke" &&
   (await stat("smoke.mjs").catch(() => null))?.isFile();
+const windows = test && process.env.STIRLING_OFFLINE_TARGET === "windows";
+const origin = windows ? "http://127.0.0.1:49152" : "https://127.0.0.1";
+const root = resolve(windows ? "../dist-windows-offline" : "../dist-offline");
 const profile = test
   ? process.env.TEST_PROFILE ||
     (await mkdtemp(join(tmpdir(), "stirling-test-")))
@@ -72,36 +73,37 @@ await context.route("**/*", async (route) => {
   if (test) errors.push("Missing local resource " + url.pathname);
   return route.fulfill({ status: 404, body: "Missing offline resource" });
 });
-await context.exposeBinding("localPdf", async ({ frame }, payload) => {
-  if (frame.parentFrame() || new URL(frame.url()).origin !== origin)
-    throw Error("Invalid caller");
-  if (test) {
-    console.log("IPC", payload.path);
-    if (
-      /proprietary|recommendations|analytics|updates|login/.test(payload.path)
-    )
-      errors.push(payload.path);
-  }
-  return new Promise((done, fail) => {
-    const child = spawn("/usr/bin/python3", ["-I", "worker.py"], {
-      stdio: ["pipe", "pipe", "inherit"],
-      timeout: 300000,
+if (!windows)
+  await context.exposeBinding("localPdf", async ({ frame }, payload) => {
+    if (frame.parentFrame() || new URL(frame.url()).origin !== origin)
+      throw Error("Invalid caller");
+    if (test) {
+      console.log("IPC", payload.path);
+      if (
+        /proprietary|recommendations|analytics|updates|login/.test(payload.path)
+      )
+        errors.push(payload.path);
+    }
+    return new Promise((done, fail) => {
+      const child = spawn("/usr/bin/python3", ["-I", "worker.py"], {
+        stdio: ["pipe", "pipe", "inherit"],
+        timeout: 300000,
+      });
+      const chunks = [];
+      child.stdout.on("data", (b) => chunks.push(b));
+      child.on("error", fail);
+      child.stdin.on("error", fail);
+      child.on("close", (code) => {
+        try {
+          if (code) throw Error("Local worker failed");
+          done(JSON.parse(Buffer.concat(chunks).toString()));
+        } catch (e) {
+          fail(e);
+        }
+      });
+      child.stdin.end(JSON.stringify(payload));
     });
-    const chunks = [];
-    child.stdout.on("data", (b) => chunks.push(b));
-    child.on("error", fail);
-    child.stdin.on("error", fail);
-    child.on("close", (code) => {
-      try {
-        if (code) throw Error("Local worker failed");
-        done(JSON.parse(Buffer.concat(chunks).toString()));
-      } catch (e) {
-        fail(e);
-      }
-    });
-    child.stdin.end(JSON.stringify(payload));
   });
-});
 const page = context.pages()[0];
 if (test) {
   page.on("pageerror", (e) => errors.push(e.message));
@@ -132,6 +134,10 @@ if (test) {
   try {
     // oxlint-disable-next-line no-restricted-imports -- Runs in Node before editor aliases are available.
     await (await import("./smoke.mjs")).smoke(page);
+    if (windows) {
+      // oxlint-disable-next-line no-restricted-imports -- Runs outside the Vite graph.
+      await (await import("./windows/conversion.mjs")).verifyConversions(page);
+    }
     if (errors.length) throw Error(errors.join("\n"));
     if (denied.length) throw Error("Unexpected requests: " + denied);
   } finally {

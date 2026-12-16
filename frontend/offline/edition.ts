@@ -25,9 +25,14 @@ const excluded = new Set([
 ]);
 
 export function localEdition(): Plugin {
+  const windows = process.env.STIRLING_OFFLINE_TARGET === "windows";
   return {
     name: "local-edition",
     enforce: "pre",
+    transform(code, id) {
+      if (windows && id === resolve("src/index.tsx"))
+        return 'import "/offline/windows/entry.ts";\n' + code;
+    },
     transformIndexHtml(html) {
       return html.replace(
         "<head>",
@@ -68,6 +73,11 @@ export function localEdition(): Plugin {
       const modules = Object.values(files).flatMap((file) =>
         file.type === "chunk" ? Object.keys(file.modules) : [],
       );
+      const hasWindowsAdapter = modules.some((id) =>
+        id.endsWith("/offline/windows/entry.ts"),
+      );
+      if (windows !== hasWindowsAdapter)
+        this.error("Incorrect offline command adapter");
       for (const id of modules)
         if (forbidden.test(id)) this.error("Unexpected offline module: " + id);
     },

@@ -51,3 +51,4 @@ test-results
 .a11y-acc/
 /storybook-setups-report
 /dist-offline
+/dist-windows-offline
