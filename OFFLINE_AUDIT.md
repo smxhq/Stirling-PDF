@@ -98,3 +98,17 @@ Results distinguish packaged UI execution from worker-only output checks. All or
 | scalePages, addPageNumbers, pageLayout, bookletImposition, pdfToSinglePage, addAttachments, createPortfolio, removeBlanks, removeImage, removeCertSign, autoRename, scannerImageSplit, overlayPdfs, replaceColor, showJS | Java/API-dependent transforms and analysis | Missing equivalent local routes | Unavailable |
 
 The worker is a partial substitute for the Spring API. No full feature parity or security equivalence is claimed.
+
+## Windows launcher and editor supplement
+
+`frontend/offline/windows/Launcher.cs` starts a listener bound to 127.0.0.1 with
+a temporary port. It accepts GET with an exact Host value and serves a fixed
+dictionary from its assembly. No arbitrary filesystem path, forwarding, proxy,
+upload or processing API is exposed. Other local processes can fetch the public
+static assets. The launcher stops the listener when the Edge process exits.
+`operations.ts` only accepts named local commands. The Windows distribution uses
+the offline module restrictions, page policy and CSP. It has no Linux syscall
+filter or Playwright request interceptor at runtime. Browser flags suppress some
+background services but do not enforce system-wide network isolation. Edge and
+Windows may still attempt external access. Use only in a disconnected environment
+pending Windows traffic monitoring and isolation tests.

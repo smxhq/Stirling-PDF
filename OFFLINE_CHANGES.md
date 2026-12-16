@@ -79,3 +79,18 @@ third-party library had no intent to connect.
 - frontend/src/editor/core/tools/Merge.tsx
 - frontend/src/editor/core/tools/Split.tsx
 - frontend/vite.config.ts
+
+## Windows x64 installer
+
+The Windows target uses the same core editor and policy script. The Vite plugin
+selects a local TypeScript implementation in `frontend/offline/windows` and checks
+that it is present only in this target. The adapter uses the existing PDF library,
+PDF.js and JSZip in the editor process. It never passes documents to the launcher.
+Linux keeps its Python worker and seccomp policy.
+
+The installer embeds the static resources in a .NET Framework executable, adds a
+Start menu shortcut and provides an uninstall script. The launcher serves read-only
+assets on IPv4 loopback and opens Edge with a dedicated profile. See the Windows
+README for supported operations. This package omits OCR, compression, embedded
+image extraction, password operations, flattening and repair. The available
+conversion, splitting, crop and watermark options are limited.

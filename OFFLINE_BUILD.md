@@ -97,3 +97,34 @@ This separate crate is an experimental native host using the same core and worke
 first resolve its dependencies. It has no verified lockfile or tested installer. The native
 worker expects system Tesseract data. Navigation, rendering, file dialogs, saving and shutdown
 must be validated before use. Neither Windows nor macOS is supported by this Linux syscall policy.
+
+## Windows x64 installer (experimental)
+
+For the partial Windows edition, start with the same locked frontend dependencies
+and Node 24. Run these commands from `frontend` with Python 3.10 or later.
+
+```sh
+python3 offline/windows/package.py
+node --test offline/transport.test.mjs offline/windows/operations.test.mjs
+node_modules/.bin/tsc -p offline
+```
+
+The build checks the Windows-specific Vite graph and forbidden hosts and verifies
+both ZIP archives against the source assets. Copy
+`build/StirlingOffline-3.6.1-Windows-x64.zip` to a disconnected Windows 10/11
+x64 machine. Extract all files to a writable local directory. Run `Install.cmd`.
+It uses the installed .NET Framework 4.8 C# compiler, embeds the editor and
+uninstaller into an unsigned `StirlingOfflineSetup.exe`, checks the embedded
+archive, and offers a per-user installation. To build just the executable on a
+Windows build host, run `Install.cmd --build-only`. Keep the license notices
+with the executable. No runtime package manager is used.
+
+Microsoft Edge and Windows Script Host for the Start menu shortcut must already
+be installed. Start **Stirling Offline** from Start. Save your work before
+closing the private window. Close the app and run
+`%LOCALAPPDATA%\StirlingOffline\Uninstall.cmd` to remove it and the dedicated
+browser profile. Save downloads outside the installation directory.
+
+The installer and browser isolation have not been tested on Windows. Use a
+disconnected machine. See `frontend/offline/windows/README.txt` for the limited
+tool set and `OFFLINE_VERIFICATION.md` for the Linux-hosted browser tests.

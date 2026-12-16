@@ -65,3 +65,31 @@ The final raw traces were generated under frontend/build/verification.4aNb4U2b/
 (worker.trace, fresh.trace, restart.trace) and frontend/build/verification.mUZtPOa5/gui.trace
 for the same package. They are ignored local build products. Regenerate with offline/verify.sh.
 Do not distribute raw traces without reviewing them for sensitive document bytes.
+
+## Windows installer archive (implementation e8a62c575)
+
+**Package built. Windows installation and runtime untested.** SHA-256 of the tested
+`StirlingOffline-3.6.1-Windows-x64.zip` is
+`cb6b6237d5acf020230794e4219d64411ecb060dd12c00fa8c9c787aa3187a52`.
+
+- Vite production build and static checks passed. Both ZIP CRC checks passed.
+  All 559 payload entries matched the local build and license files byte for byte.
+- Offline TypeScript, targeted oxlint and four Node tests passed. Tests covered
+  URL rejection, command rejection, merge, removal, ranges, rotation, crop,
+  watermark content and the page counts in four kinds of split archives.
+  The Task runner was unavailable. The Linux build and merge smoke test also
+  passed after the platform selection change.
+- On Linux, from `frontend/offline`, ran
+  `STIRLING_OFFLINE_TARGET=windows strace -f -qq -e trace=network -o windows.trace /usr/bin/python3 -B launch.py --smoke`
+  with a fresh HOME. Chromium used an intercepted HTTP loopback origin and no
+  Python PDF worker. It rendered a two-page merge, downloaded it and passed
+  pdfinfo, opened annotations and Settings, extracted text, rendered a PNG and
+  converted it back to a one-page PDF. No unexpected browser request was reported.
+  The final trace showed three denied IPv6 datagram socket creations and no IP
+  destination or DNS request. An earlier run showed four denied creations.
+- This host has no Windows runtime or .NET Framework compiler. The tests did
+  not compile or execute the launcher, exercise its listener, install or remove
+  the shortcut, or measure Windows or Edge network traffic. Windows requires
+  separate installation, launch, shutdown, offline processing and network tests.
+  The Linux filter and interception in the test harness do not ship on Windows.
+  Strict zero-attempt operation remains unverified.
