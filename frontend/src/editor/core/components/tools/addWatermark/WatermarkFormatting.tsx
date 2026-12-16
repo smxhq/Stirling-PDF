@@ -108,7 +108,7 @@ const WatermarkFormatting = ({
           onChange={(event) =>
             onParameterChange("convertPDFToImage", event.currentTarget.checked)
           }
-          disabled={disabled}
+          disabled={disabled || import.meta.env.MODE === "offline"}
         />
       )}
     </Stack>

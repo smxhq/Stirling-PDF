@@ -103,6 +103,7 @@ const AddPasswordSettings = ({
         options={[
           {
             value: 40,
+            disabled: import.meta.env.MODE === "offline",
             label: t("addPassword.encryption.keyLength.40bit", "40-bit"),
           },
           {

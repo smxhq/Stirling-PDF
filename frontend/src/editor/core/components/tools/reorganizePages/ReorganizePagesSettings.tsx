@@ -18,7 +18,16 @@ export default function ReorganizePagesSettings({
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  const modeData = getReorganizePagesModeData(t);
+  const modeData = getReorganizePagesModeData(t).filter(
+    ({ value }) =>
+      import.meta.env.MODE !== "offline" ||
+      ![
+        "BOOKLET_SORT",
+        "SIDE_STITCH_BOOKLET_SORT",
+        "ODD_EVEN_MERGE",
+        "DUPLICATE",
+      ].includes(value),
+  );
 
   const requiresOrder =
     parameters.customMode === "" || parameters.customMode === "DUPLICATE";

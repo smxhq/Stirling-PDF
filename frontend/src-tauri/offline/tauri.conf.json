@@ -1,0 +1,40 @@
+{
+  "productName": "Stirling Offline",
+  "identifier": "local.stirling.offline",
+  "version": "3.6.1",
+  "build": {
+    "frontendDist": "../../dist-offline"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self' ipc: http://ipc.localhost blob: data:; worker-src 'self' blob:; img-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "icon": ["../icons/macos/app-512.png"],
+    "resources": {
+      "../../offline/worker.py": "offline/worker.py",
+      "../../dist-offline/fonts/NotoSans-Regular.ttf": "dist-offline/fonts/NotoSans-Regular.ttf"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "libseccomp2",
+          "python3",
+          "python3-pikepdf",
+          "python3-pil",
+          "python3-reportlab",
+          "poppler-utils",
+          "ghostscript",
+          "tesseract-ocr",
+          "tesseract-ocr-eng"
+        ]
+      }
+    }
+  }
+}

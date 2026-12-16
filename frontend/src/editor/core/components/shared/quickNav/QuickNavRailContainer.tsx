@@ -80,7 +80,7 @@ export function QuickNavRailContainer({
                   onClick={onInvite}
                 />
               )}
-              {onOpenDocs && (
+              {import.meta.env.MODE !== "offline" && onOpenDocs && (
                 <RailButton
                   label={t("quickNav.docs", "Documentation")}
                   // No `filled`: the mark is a ring around a stroked glyph, so a

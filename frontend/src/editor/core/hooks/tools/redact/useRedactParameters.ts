@@ -20,7 +20,7 @@ export interface RedactParameters extends BaseParameters {
 }
 
 export const defaultParameters: RedactParameters = {
-  mode: "automatic",
+  mode: import.meta.env.MODE === "offline" ? "manual" : "automatic",
   wordsToRedact: [],
   useRegex: false,
   wholeWordSearch: false,

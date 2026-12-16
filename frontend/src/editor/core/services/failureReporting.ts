@@ -74,6 +74,7 @@ export async function reportKnownFailure(report: {
   detail: string | null;
   fileIds?: string[];
 }): Promise<void> {
+  if (import.meta.env.MODE === "offline") return;
   try {
     await apiClient.post(
       REPORT_PATH,
@@ -95,6 +96,7 @@ export async function reportToolFailure({
   error,
   fileIds = [],
 }: ToolFailureReport): Promise<void> {
+  if (import.meta.env.MODE === "offline") return;
   if (!operation || operation.trim() === "") return;
   if (wasCancelled(error)) return;
 
@@ -156,6 +158,7 @@ function reasonOf(data: unknown): string {
  * deleting a file must not fail because the server could not be told.
  */
 export async function reportFilesRemoved(fileIds: string[]): Promise<void> {
+  if (import.meta.env.MODE === "offline") return;
   const named = fileIds.filter(
     (id) => typeof id === "string" && id.trim() !== "",
   );

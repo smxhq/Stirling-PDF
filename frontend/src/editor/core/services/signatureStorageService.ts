@@ -41,6 +41,8 @@ class SignatureStorageService {
 
   private async _performDetection(): Promise<SignatureStorageCapabilities> {
     try {
+      if (import.meta.env.MODE === "offline")
+        return { supportsBackend: false, storageType: "localStorage" };
       // Probe the proprietary signatures endpoint (requires authentication)
       await apiClient.get("/api/v1/proprietary/signatures", {
         timeout: 3000,

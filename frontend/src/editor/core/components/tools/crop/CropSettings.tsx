@@ -171,7 +171,7 @@ const CropSettings = ({ parameters, disabled = false }: CropSettingsProps) => {
         onChange={(e) =>
           parameters.updateParameter("autoCrop", e.currentTarget.checked)
         }
-        disabled={disabled}
+        disabled={disabled || import.meta.env.MODE === "offline"}
       />
 
       {/* PDF Preview with Crop Selector - Only show when autoCrop is false */}

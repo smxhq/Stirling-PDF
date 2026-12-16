@@ -171,7 +171,7 @@ const Merge = (props: BaseToolProps) => {
           />
         ),
       },
-    ],
+    ].slice(0, import.meta.env.MODE === "offline" ? 1 : undefined),
     executeButton: {
       text: t("merge.submit", "Merge PDFs"),
       isVisible: !base.hasResults,

@@ -49,6 +49,7 @@ const CompressSettings = ({
           { value: "quality", label: t("compress.method.quality", "Quality") },
           {
             value: "filesize",
+            disabled: import.meta.env.MODE === "offline",
             label: t("compress.method.filesize", "File Size"),
           },
         ]}
@@ -188,7 +189,11 @@ const CompressSettings = ({
               onChange={(event) =>
                 onParameterChange("lineArt", event.currentTarget.checked)
               }
-              disabled={disabled || lineArtAvailable === false}
+              disabled={
+                disabled ||
+                import.meta.env.MODE === "offline" ||
+                lineArtAvailable === false
+              }
               {...infoLabelProps(
                 t("compress.lineArt.label", "Convert images to line art"),
                 lineArtAvailable !== false
@@ -238,7 +243,11 @@ const CompressSettings = ({
                 const thresholdMap = [20, 35, 50, 65, 80];
                 onParameterChange("lineArtThreshold", thresholdMap[value - 1]);
               }}
-              disabled={disabled || lineArtAvailable === false}
+              disabled={
+                disabled ||
+                import.meta.env.MODE === "offline" ||
+                lineArtAvailable === false
+              }
               label={null}
               // The thumb is a div, so the heading above cannot name it.
               thumbLabel={t("compress.lineArt.detailLevel", "Detail level")}

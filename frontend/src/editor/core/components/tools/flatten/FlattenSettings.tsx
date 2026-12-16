@@ -26,7 +26,7 @@ const FlattenSettings = ({
         onChange={(event) =>
           onParameterChange("flattenOnlyForms", event.currentTarget.checked)
         }
-        disabled={disabled}
+        disabled={disabled || import.meta.env.MODE === "offline"}
         {...infoLabelProps(
           t("flatten.options.flattenOnlyForms.label", "Flatten only forms"),
           t(
@@ -53,7 +53,7 @@ const FlattenSettings = ({
               value != null && value !== "" ? Number(value) : undefined,
             )
           }
-          disabled={disabled}
+          disabled={disabled || import.meta.env.MODE === "offline"}
           min={72}
           max={2400}
           step={50}

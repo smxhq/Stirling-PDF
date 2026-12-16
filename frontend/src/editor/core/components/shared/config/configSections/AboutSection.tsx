@@ -40,16 +40,18 @@ export default function AboutSection({
           <HelpSection isAdmin={isAdmin} onRequestClose={onRequestClose} />
         </SettingsCard>
 
-        <SettingsCard
-          id="legal"
-          title={t("settings.legal.label", "Legal")}
-          description={t(
-            "settings.legal.description",
-            "Terms, privacy policy and your cookie preferences.",
-          )}
-        >
-          <LegalSection />
-        </SettingsCard>
+        {import.meta.env.MODE !== "offline" && (
+          <SettingsCard
+            id="legal"
+            title={t("settings.legal.label", "Legal")}
+            description={t(
+              "settings.legal.description",
+              "Terms, privacy policy and your cookie preferences.",
+            )}
+          >
+            <LegalSection />
+          </SettingsCard>
+        )}
 
         <SettingsCard
           id="frontendThirdPartyLicenses"
@@ -64,18 +66,20 @@ export default function AboutSection({
           <FrontendThirdPartyLicensesSection />
         </SettingsCard>
 
-        <SettingsCard
-          id="backendThirdPartyLicenses"
-          title={t("settings.licenses.backendLabel", "Backend Licenses")}
-          description={t(
-            "settings.licenses.backendDescription",
-            "Licenses for backend dependencies bundled with this server.",
-          )}
-          defaultCollapsed
-          lazy
-        >
-          <BackendThirdPartyLicensesSection />
-        </SettingsCard>
+        {import.meta.env.MODE !== "offline" && (
+          <SettingsCard
+            id="backendThirdPartyLicenses"
+            title={t("settings.licenses.backendLabel", "Backend Licenses")}
+            description={t(
+              "settings.licenses.backendDescription",
+              "Licenses for backend dependencies bundled with this server.",
+            )}
+            defaultCollapsed
+            lazy
+          >
+            <BackendThirdPartyLicensesSection />
+          </SettingsCard>
+        )}
       </div>
     </div>
   );

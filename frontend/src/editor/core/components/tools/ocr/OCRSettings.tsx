@@ -82,25 +82,26 @@ const OCRSettings: React.FC<OCRSettingsProps> = ({
       />
 
       <Stack gap="sm">
-        {pageCorrections.map((option) => (
-          <Checkbox
-            key={option.value}
-            label={option.label}
-            checked={parameters.additionalOptions.includes(option.value)}
-            onChange={(event) =>
-              onParameterChange(
-                "additionalOptions",
-                setAdditionalOption(
-                  parameters.additionalOptions,
-                  option.value,
-                  event.currentTarget.checked,
-                ),
-              )
-            }
-            disabled={disabled}
-            size="sm"
-          />
-        ))}
+        {import.meta.env.MODE !== "offline" &&
+          pageCorrections.map((option) => (
+            <Checkbox
+              key={option.value}
+              label={option.label}
+              checked={parameters.additionalOptions.includes(option.value)}
+              onChange={(event) =>
+                onParameterChange(
+                  "additionalOptions",
+                  setAdditionalOption(
+                    parameters.additionalOptions,
+                    option.value,
+                    event.currentTarget.checked,
+                  ),
+                )
+              }
+              disabled={disabled}
+              size="sm"
+            />
+          ))}
       </Stack>
     </Stack>
   );

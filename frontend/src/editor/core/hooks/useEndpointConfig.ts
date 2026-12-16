@@ -87,7 +87,11 @@ export function useMultipleEndpointsEnabled(endpoints: string[]): {
     const details: Record<string, EndpointAvailabilityDetails> = {};
     if (!data && !error) return { status, details };
     for (const endpoint of key ? key.split(",") : []) {
-      const detail = data?.[endpoint] ?? OPTIMISTIC;
+      const detail =
+        data?.[endpoint] ??
+        (import.meta.env.MODE === "offline"
+          ? { enabled: false, reason: "NOT_SUPPORTED_LOCALLY" as const }
+          : OPTIMISTIC);
       status[endpoint] = detail.enabled;
       details[endpoint] = detail;
     }

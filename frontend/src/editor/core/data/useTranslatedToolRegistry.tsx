@@ -1291,6 +1291,12 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       },
     };
 
+    if (import.meta.env.MODE === "offline") {
+      for (const key of Object.keys(allTools) as ToolId[]) {
+        if (!offlineTools.has(key)) Reflect.deleteProperty(allTools, key);
+      }
+    }
+
     const regularTools = {} as RegularToolRegistry;
     const superTools = {} as SuperToolRegistry;
     const linkTools = {} as LinkToolRegistry;
@@ -1314,3 +1320,35 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
     };
   }, [t, proprietaryTools]);
 }
+
+const offlineTools = new Set([
+  "pdfTextEditor",
+  "multiTool",
+  "merge",
+  "sign",
+  "addText",
+  "addImage",
+  "annotate",
+  "addPassword",
+  "watermark",
+  "flatten",
+  "formFill",
+  "read",
+  "rotate",
+  "split",
+  "reorganizePages",
+  "extractPages",
+  "extractImages",
+  "removePages",
+  "removeAnnotations",
+  "removePassword",
+  "automate",
+  "repair",
+  "adjustContrast",
+  "crop",
+  "redact",
+  "compare",
+  "compress",
+  "convert",
+  "ocr",
+]);

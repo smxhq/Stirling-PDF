@@ -1,3 +1,5 @@
+// oxlint-disable-next-line no-restricted-imports -- Runs in Node before editor aliases are available.
+import { localEdition } from "./offline/edition";
 import react from "@vitejs/plugin-react-swc";
 import { compression, defineAlgorithm } from "vite-plugin-compression2";
 import { randomUUID } from "node:crypto";
@@ -523,9 +525,12 @@ export default defineConfig(async ({ mode, command }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
 
   // Effective mode: --mode > STIRLING_FLAVOR > ENABLE_SAAS > DISABLE_ADDITIONAL_FEATURES > proprietary.
-  const explicitMode = (VALID_MODES as readonly string[]).includes(mode)
-    ? (mode as BuildMode)
-    : null;
+  const offline = mode === "offline";
+  const explicitMode = offline
+    ? "core"
+    : (VALID_MODES as readonly string[]).includes(mode)
+      ? (mode as BuildMode)
+      : null;
   const flavor = (process.env.STIRLING_FLAVOR ?? "").toLowerCase();
   const flavorMode: BuildMode | null =
     flavor === "core" || flavor === "proprietary" || flavor === "saas"
@@ -605,6 +610,7 @@ export default defineConfig(async ({ mode, command }) => {
 
   return {
     customLogger: logger,
+    ...(offline ? { envPrefix: "STIRLING_OFFLINE_UNUSED_" } : {}),
     // Per-mode: the default is one shared node_modules/.vite, so two dev servers in
     // different modes re-optimize over each other and the browser 504s on a stale dep
     // hash. Anchored to frontend/ because a relative path resolves against the vite
@@ -622,6 +628,7 @@ export default defineConfig(async ({ mode, command }) => {
       __DEV_WORKTREE_LABEL__: JSON.stringify(devWorktreeLabel),
     },
     plugins: [
+      ...(offline ? [localEdition()] : []),
       embedpdfEnginesPlugin(),
       iconSvgr(),
       react(),
@@ -633,7 +640,7 @@ export default defineConfig(async ({ mode, command }) => {
       // compresses every asset itself and never negotiates encodings, so the
       // .br/.gz siblings would only add their full size (tens of MB) to the
       // bundle. Web flavours keep both encodings for the HTTP server.
-      ...(effectiveMode === "desktop"
+      ...(offline || effectiveMode === "desktop"
         ? []
         : [
             compression({
@@ -695,14 +702,15 @@ export default defineConfig(async ({ mode, command }) => {
           },
         ],
       }),
-      ...(effectiveMode === "desktop"
+      ...(offline || effectiveMode === "desktop"
         ? [removeDesktopOgImagesPlugin()]
         : [compressStaticCopyPlugin()]),
-      prerenderOgPlugin({
-        isSaas: effectiveMode === "saas",
-        precompress: effectiveMode !== "desktop",
-        canonicalOrigin: env.VITE_OG_BASE_URL || "",
-      }),
+      !offline &&
+        prerenderOgPlugin({
+          isSaas: effectiveMode === "saas",
+          precompress: effectiveMode !== "desktop",
+          canonicalOrigin: env.VITE_OG_BASE_URL || "",
+        }),
     ],
     // Worker bundles are a separate Rollup pass and do NOT inherit `plugins`,
     // so without this `@editor/*` resolves in the app and fails in a worker.
@@ -751,10 +759,12 @@ export default defineConfig(async ({ mode, command }) => {
       // Minifies better than esbuild for this esnext target.
       cssMinify: "lightningcss" as const,
       rollupOptions: {
-        input: {
-          index: path.resolve(__dirname, "index.html"),
-          "msal-redirect": path.resolve(__dirname, "msal-redirect.html"),
-        },
+        input: offline
+          ? path.resolve(__dirname, "index.html")
+          : {
+              index: path.resolve(__dirname, "index.html"),
+              "msal-redirect": path.resolve(__dirname, "msal-redirect.html"),
+            },
         output: {
           assetFileNames: mjsToJsAssetFileNames,
           manualChunks(id: string, meta: ManualChunkMeta) {
@@ -844,11 +854,13 @@ export default defineConfig(async ({ mode, command }) => {
     // nested routes (/processor/..., /settings/...), so it takes the absolute
     // base too: with "./" those reloads fetch assets and locales from under the
     // route and render blank.
-    base: runSubpath
-      ? `/${runSubpath}/`
-      : process.env.VITE_BUILD_FOR_PREVIEW === "1" ||
-          effectiveMode === "desktop"
-        ? "/"
-        : "./",
+    base: offline
+      ? "/"
+      : runSubpath
+        ? `/${runSubpath}/`
+        : process.env.VITE_BUILD_FOR_PREVIEW === "1" ||
+            effectiveMode === "desktop"
+          ? "/"
+          : "./",
   };
 });

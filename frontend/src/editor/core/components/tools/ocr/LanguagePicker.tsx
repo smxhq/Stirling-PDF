@@ -134,35 +134,36 @@ const LanguagePicker: React.FC<LanguagePickerProps> = ({
     );
   }
 
-  const footer = (
-    <>
-      <div className="flex flex-col items-center gap-1 text-center">
-        <Text size="xs" c="dimmed" className="text-center">
-          {t(
-            "ocr.languagePicker.additionalLanguages",
-            "Looking for additional languages?",
-          )}
-        </Text>
-        <Text
-          size="xs"
-          style={{
-            color: "var(--c-accent-text)",
-            cursor: "pointer",
-            textDecoration: "underline",
-            textAlign: "center",
-          }}
-          onClick={() =>
-            window.open(
-              "https://docs.stirlingpdf.com/Configuration/OCR",
-              "_blank",
-            )
-          }
-        >
-          {t("ocr.languagePicker.viewSetupGuide", "View setup guide →")}
-        </Text>
-      </div>
-    </>
-  );
+  const footer =
+    import.meta.env.MODE === "offline" ? null : (
+      <>
+        <div className="flex flex-col items-center gap-1 text-center">
+          <Text size="xs" c="dimmed" className="text-center">
+            {t(
+              "ocr.languagePicker.additionalLanguages",
+              "Looking for additional languages?",
+            )}
+          </Text>
+          <Text
+            size="xs"
+            style={{
+              color: "var(--c-accent-text)",
+              cursor: "pointer",
+              textDecoration: "underline",
+              textAlign: "center",
+            }}
+            onClick={() =>
+              window.open(
+                "https://docs.stirlingpdf.com/Configuration/OCR",
+                "_blank",
+              )
+            }
+          >
+            {t("ocr.languagePicker.viewSetupGuide", "View setup guide →")}
+          </Text>
+        </div>
+      </>
+    );
 
   return (
     <DropdownListWithFooter

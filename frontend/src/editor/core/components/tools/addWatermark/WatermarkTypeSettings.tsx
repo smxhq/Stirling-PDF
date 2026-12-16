@@ -25,6 +25,7 @@ const WatermarkTypeSettings = ({
         },
         {
           value: "image",
+          disabled: import.meta.env.MODE === "offline",
           label: t("watermark.watermarkType.image", "Image"),
         },
       ]}

@@ -34,6 +34,8 @@ const Split = (props: BaseToolProps) => {
   // Filter METHOD_OPTIONS to only show methods with enabled endpoints
   const availableMethodOptions = useMemo(() => {
     return METHOD_OPTIONS.filter((option) => {
+      if (import.meta.env.MODE === "offline" && option.value === "bySize")
+        return false;
       const endpoint = ENDPOINTS[option.value];
       // If endpoint status is not loaded yet, show all options (optimistic)
       // If endpoint is explicitly disabled (false), hide the option

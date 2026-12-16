@@ -26,7 +26,7 @@ export default function RedactModeSelector({
         {
           value: "automatic" as const,
           label: t("redact.modeSelector.automatic", "Automatic"),
-          disabled: !hasAnyFiles, // Allow switching to automatic whenever files exist; selection can happen after
+          disabled: import.meta.env.MODE === "offline" || !hasAnyFiles, // Allow switching to automatic whenever files exist; selection can happen after
           tooltip: !hasAnyFiles
             ? t(
                 "redact.modeSelector.automaticDisabledTooltip",
